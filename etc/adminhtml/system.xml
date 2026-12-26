@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="hevard_guard" translate="label" sortOrder="900" showInDefault="1" showInWebsite="0" showInStore="0">
+            <label>Hevard Guard</label>
+            <tab>security</tab>
+            <resource>Hevard_Guard::config</resource>
+            <group id="overview" translate="label" sortOrder="5" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Overview</label>
+                <attribute type="expanded">1</attribute>
+                <field id="status" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <frontend_model>Hevard\Guard\Block\Adminhtml\Form\Field\FeedStatus</frontend_model>
+                </field>
+            </group>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>While enabled, Hevard Guard checks for rule updates every hour and sends Hevard this store's URLs, the module and rules versions, the Magento version and edition, a random install id, a one-time code and your license key if set. It never sends customer data, visitor IPs or logs. Emergency off switch: bin/magento config:set hevard_guard/general/enabled 0</comment>
+                </field>
+            </group>
+            <group id="plus" translate="label" sortOrder="15" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Plus License</label>
+                <attribute type="expanded">1</attribute>
+                <field id="license_key" translate="label comment" type="obscure" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>License Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <comment>Unlock advanced protection. Enter your license key to activate advanced features and extra security rules for this store. Without a key, the free built-in protection and rule updates keep working.</comment>
+                </field>
+            </group>
+            <group id="rules" translate="label" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Rules</label>
+                <field id="block_lookup" translate="label comment" sortOrder="5" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Check Forbidden Code</label>
+                    <frontend_model>Hevard\Guard\Block\Adminhtml\Form\Field\LookupLink</frontend_model>
+                    <comment>Paste the reference from the "Forbidden" page a customer saw to find the rule and set it to log only or off.</comment>
+                </field>
+                <field id="log_only" translate="label comment" type="multiselect" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Rules: Log Only</label>
+                    <source_model>Hevard\Guard\Model\Config\Source\BundledRules</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <comment>Selected rules (built-in and updates) only log matches instead of blocking. Updates never change this list.</comment>
+                </field>
+                <field id="disabled" translate="label comment" type="multiselect" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Rules: Disabled</label>
+                    <source_model>Hevard\Guard\Model\Config\Source\BundledRules</source_model>
+                    <can_be_empty>1</can_be_empty>
+                    <comment>Selected rules (built-in and updates) are switched off. Updates never change this list.</comment>
+                </field>
+                <field id="custom" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Custom Rules</label>
+                    <frontend_model>Hevard\Guard\Block\Adminhtml\Form\Field\CustomRules</frontend_model>
+                    <backend_model>Hevard\Guard\Model\Config\Backend\CustomRules</backend_model>
+                    <comment>Each row is one rule; all filled columns must match. Path is a prefix (e.g. customer/address_file/upload). IP accepts IPs or CIDRs, comma-separated; behind Cloudflare or a load balancer, configure RemoteAddress trusted proxies first or IP rules see the proxy. Input key matches a request field name anywhere in the body or query. Input pattern is a case-insensitive regex on field values. Emergency off switch: bin/magento config:set hevard_guard/general/enabled 0</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

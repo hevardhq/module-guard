@@ -1,0 +1,64 @@
+<?php
+/** @var \Hevard\Guard\Block\Adminhtml\Form\Field\FeedStatus $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$s = $block->getSummary();
+$link = static fn (string $url, string $label): string => sprintf(
+    '<a href="%s" target="_blank" rel="noopener">%s</a>',
+    $escaper->escapeUrl($url),
+    $escaper->escapeHtml($label)
+);
+$button = static fn (string $url, string $label): string => sprintf(
+    '<a href="%s" class="action-secondary" style="display:inline-block;text-decoration:none;margin-left:8px">%s</a>',
+    $escaper->escapeUrl($url),
+    $escaper->escapeHtml($label)
+);
+$row = static fn (string $label, string $html): string => sprintf(
+    '<tr><th style="text-align:left;padding:6px 24px 6px 0;white-space:nowrap;vertical-align:top">%s</th><td style="padding:6px 0">%s</td></tr>',
+    $escaper->escapeHtml($label),
+    $html
+);
+$dot = static fn (string $color, string $text): string => sprintf(
+    '<span style="color:%s;font-weight:600"><span style="font-size:1.3em;line-height:1;vertical-align:-1px">●</span> %s</span>',
+    $color,
+    $escaper->escapeHtml($text)
+);
+$paid = $s['plan'] !== 'Free';
+?>
+<div class="hevard-guard-overview" style="border:1px solid #d6d6d6;background:#fafafa;padding:14px 20px;max-width:900px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <img src="<?= $escaper->escapeUrl($block->getViewFileUrl('Hevard_Guard::images/hevard-mark.svg')) ?>" alt="" width="32" height="32">
+        <strong style="font-size:1.6rem;color:#14201c">Hevard Guard</strong>
+        <a href="https://hevard.com/guard" target="_blank" rel="noopener" style="margin-left:auto;padding:9px 18px;border-radius:20px;background:#14201c;color:#f3ede4;font-size:1.5rem;font-weight:700;text-decoration:none;white-space:nowrap"><?= $escaper->escapeHtml($paid ? __('Explore Hevard Guard') : __('Unlock Advanced Protection with Plus')) ?> <span aria-hidden="true" style="color:#d9472f">→</span></a>
+    </div>
+    <table style="width:auto;border:0">
+        <?= /* @noEscape */ $row((string)__('Status'), $s['protected']
+            ? $dot('#185b00', (string)__('Protected')) . ' · ' . $escaper->escapeHtml(__('%1 rules active', $s['active_rules']))
+            : $dot('#e22626', (string)__('Off: this store is not protected'))) ?>
+        <?= /* @noEscape */ $row((string)__('Plan'),
+            sprintf('<strong style="color:#eb5202">%s</strong>', $escaper->escapeHtml($s['plan']))
+            . ($s['license'] !== null ? ' · ' . $escaper->escapeHtml($s['license']) : '')
+            . ($s['manage_url'] ? ' · ' . $link($s['manage_url'], (string)__('Manage')) : '')) ?>
+        <?= /* @noEscape */ $row((string)__('Rules'), $escaper->escapeHtml($s['rules'])) ?>
+        <?= /* @noEscape */ $row((string)__('Last check'),
+            $escaper->escapeHtml($s['last_check'] ?? (string)__('never'))
+            . ($s['last_check'] && !$s['last_error'] ? ' ✓' : '')
+            . ($s['enabled'] ? $button($block->getCheckUrl(), (string)__('Check now')) : '')) ?>
+    </table>
+    <?php if ($s['last_error']): ?>
+        <div class="message message-error error" style="margin:6px 0"><?= $escaper->escapeHtml(__('Last error')) ?>: <?= $escaper->escapeHtml($s['last_error']) ?></div>
+    <?php endif; ?>
+    <?php if ($s['changed_overrides']): ?>
+        <div class="message message-warning warning" style="margin:6px 0">
+            <?= $escaper->escapeHtml(__('Updated since you changed them')) ?>: <?= $escaper->escapeHtml(implode(', ', $s['changed_overrides'])) ?>
+            <?= /* @noEscape */ $button($block->getReviewedUrl(), (string)__('Mark as reviewed')) ?>
+        </div>
+    <?php endif; ?>
+    <?php foreach ($s['messages'] as $m): ?>
+        <?php $class = ['critical' => 'message-error error', 'warning' => 'message-warning warning'][$m['level']] ?? 'message-notice notice'; ?>
+        <div class="message <?= /* @noEscape */ $class ?>" style="margin:6px 0">
+            <?= $escaper->escapeHtml($m['text']) ?>
+            <?php if ($m['url']): ?> <?= /* @noEscape */ $link($m['url'], (string)__('More information')) ?><?php endif; ?>
+            <?= /* @noEscape */ $button($block->getDismissUrl($m['id']), (string)__('Dismiss')) ?>
+        </div>
+    <?php endforeach; ?>
+</div>

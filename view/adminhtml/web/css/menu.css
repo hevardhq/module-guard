@@ -1,0 +1,4 @@
+.admin__menu .level-0.item-hevard-guard > a::before {
+    background: url('../images/hevard-mark.svg') center / 2.4rem no-repeat;
+    content: '';
+}

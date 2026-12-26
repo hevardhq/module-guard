@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Hevard_Guard::hevard_guard" title="Hevard Guard" translate="title" module="Hevard_Guard" sortOrder="75" resource="Hevard_Guard::config"/>
+        <add id="Hevard_Guard::settings" title="Overview &amp; Settings" translate="title" module="Hevard_Guard" sortOrder="10" parent="Hevard_Guard::hevard_guard" action="adminhtml/system_config/edit/section/hevard_guard" resource="Hevard_Guard::config"/>
+        <add id="Hevard_Guard::block_lookup" title="Block Lookup" translate="title" module="Hevard_Guard" sortOrder="20" parent="Hevard_Guard::hevard_guard" action="hevardguard/block/index" resource="Hevard_Guard::config"/>
+    </menu>
+</config>

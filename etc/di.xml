@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Runs first (before page cache plugins) so cached responses are filtered too. -->
+    <type name="Magento\Framework\App\FrontControllerInterface">
+        <plugin name="hevard_guard_request_filter" type="Hevard\Guard\Plugin\RequestFilter" sortOrder="-1000"/>
+    </type>
+
+    <virtualType name="Hevard\Guard\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/hevard_guard.log</argument>
+        </arguments>
+    </virtualType>
+    <!-- Plain Monolog: a virtualType of Magento\Framework\Logger\Monolog inherits its system/debug/syslog handlers, so every entry was copied to system.log, debug.log and exception.log. -->
+    <virtualType name="Hevard\Guard\Logger" type="Monolog\Logger">
+        <arguments>
+            <argument name="name" xsi:type="string">hevard_guard</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Hevard\Guard\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <type name="Hevard\Guard\Plugin\RequestFilter">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hevard\Guard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Hevard\Guard\Model\RequestMatcher">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hevard\Guard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Hevard\Guard\Model\RuleProvider">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hevard\Guard\Logger</argument>
+            <argument name="sources" xsi:type="array">
+                <item name="bundled" xsi:type="object">Hevard\Guard\Model\RuleSource\Bundled</item>
+                <item name="feed" xsi:type="object">Hevard\Guard\Model\RuleSource\Feed</item>
+                <item name="config" xsi:type="object">Hevard\Guard\Model\RuleSource\Config</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hevard\Guard\Model\Feed\Updater">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hevard\Guard\Logger</argument>
+        </arguments>
+    </type>
+    <!-- Trusted feed signing keys: key id => base64 Ed25519 public key. Ship the active and the spare key (API §7).
+         trustedKeys sign server answers; trustedRuleKeys sign rule files offline and are never on the server.
+         Never rename a released id. Dev keys: env.php hevard_guard/trusted_keys and trusted_rule_keys. -->
+    <type name="Hevard\Guard\Model\Feed\Signature">
+        <arguments>
+            <argument name="trustedKeys" xsi:type="array">
+                <item name="hg-main" xsi:type="string">77X2Nir1juXlc73Q6qCQLT5AEGmcssZsGDfUUNEqmh8=</item>
+                <item name="hg-spare" xsi:type="string">DOVFpswpxfxqIN0AyrOw7P4o2WHgpvVPguUYDdiooNk=</item>
+            </argument>
+            <argument name="trustedRuleKeys" xsi:type="array">
+                <item name="hg-rules" xsi:type="string">Q+PO2/EzIFbQjI7mPUChYzOHBHAXuKLInwpBDhvjipU=</item>
+                <item name="hg-rules-spare" xsi:type="string">IBN1owj+uo1XESffCoSbKsMBQXpiDXv5N/KOUoH5DaU=</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hevard\Guard\Console\Command\Update">
+        <arguments>
+            <argument name="updater" xsi:type="object">Hevard\Guard\Model\Feed\Updater\Proxy</argument>
+            <argument name="status" xsi:type="object">Hevard\Guard\Model\Feed\Status\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="hevard_guard_update" xsi:type="object">Hevard\Guard\Console\Command\Update</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

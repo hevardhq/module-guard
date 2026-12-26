@@ -1,0 +1,54 @@
+<?php
+/** @var \Hevard\Guard\Block\Adminhtml\Lookup $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$input = $block->getInput();
+$ref = $block->getReference();
+$found = $block->getBlock();
+$rule = $found ? $block->getRule((string)$found['rule']) : null;
+$modeLabels = ['block' => __('Block'), 'log' => __('Log only'), 'off' => __('Off')];
+?>
+<form method="get" action="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>" class="admin__fieldset">
+    <div class="admin__field">
+        <label class="admin__field-label" for="hevard-guard-ref"><span><?= $escaper->escapeHtml(__('Block reference')) ?></span></label>
+        <div class="admin__field-control">
+            <input id="hevard-guard-ref" name="ref" type="text" class="admin__control-text" placeholder="HG-XXXXXXXX"
+                   value="<?= $escaper->escapeHtmlAttr($input) ?>"/>
+            <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Look up')) ?></span></button>
+            <div class="admin__field-note"><?= $escaper->escapeHtml(__('The code on the "Forbidden" page the customer saw. You can paste the whole message.')) ?></div>
+        </div>
+    </div>
+</form>
+
+<?php if ($input !== '' && $ref === null): ?>
+    <div class="message message-error"><?= $escaper->escapeHtml(__('That is not a block reference. It looks like HG- followed by 8 letters and digits.')) ?></div>
+<?php elseif ($ref !== null && $found === null): ?>
+    <div class="message message-warning"><?= $escaper->escapeHtml(__('No block with reference %1 in the current block log. It may be older than the log, or mistyped.', $ref)) ?></div>
+<?php elseif ($found !== null): ?>
+    <table class="admin__table-secondary">
+        <tbody>
+        <tr><th><?= $escaper->escapeHtml(__('Reference')) ?></th><td><?= $escaper->escapeHtml($found['ref']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Time')) ?></th><td><?= $escaper->escapeHtml($found['time']) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Rule')) ?></th><td><?= $escaper->escapeHtml($found['rule']) ?><?= $rule && $rule['title'] !== '' ? ' — ' . $escaper->escapeHtml($rule['title']) : '' ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('Request')) ?></th><td><?= $escaper->escapeHtml(sprintf('%s %s /%s', $found['area'] ?? '', $found['method'] ?? '', $found['path'] ?? '')) ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('IP')) ?></th><td><?= $escaper->escapeHtml($found['ip'] ?? '') ?></td></tr>
+        <tr><th><?= $escaper->escapeHtml(__('User agent')) ?></th><td><?= $escaper->escapeHtml($found['user_agent'] ?? '') ?></td></tr>
+        <?php if ($rule): ?>
+            <tr><th><?= $escaper->escapeHtml(__('Rule now')) ?></th><td><?= $escaper->escapeHtml($modeLabels[$rule['mode']] ?? $rule['mode']) ?> (<?= $escaper->escapeHtml(['feed' => __('update'), 'bundled' => __('built-in')][$rule['source']] ?? $rule['source']) ?>)</td></tr>
+        <?php endif; ?>
+        </tbody>
+    </table>
+
+    <?php if (!$rule): ?>
+        <div class="message message-warning"><?= $escaper->escapeHtml(__('This rule no longer exists, so there is nothing to switch.')) ?></div>
+    <?php elseif ($rule['mode'] === 'block'): ?>
+        <p><?= $escaper->escapeHtml(__('If this was a real customer, not an attack, switch the rule off for this store. "Log only" is safer: the request is allowed, and matches stay in the log so you can see if real attacks hit it.')) ?></p>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/apply')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+            <input type="hidden" name="ref" value="<?= $escaper->escapeHtmlAttr($found['ref']) ?>"/>
+            <input type="hidden" name="rule" value="<?= $escaper->escapeHtmlAttr($rule['id']) ?>"/>
+            <button type="submit" name="mode" value="log" class="action-primary"><span><?= $escaper->escapeHtml(__('Set to log only')) ?></span></button>
+            <button type="submit" name="mode" value="off" class="action-secondary"><span><?= $escaper->escapeHtml(__('Disable')) ?></span></button>
+        </form>
+    <?php endif; ?>
+    <p><a href="<?= $escaper->escapeUrl($block->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Rule settings (to switch a rule back to block)')) ?></a></p>
+<?php endif; ?>

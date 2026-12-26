@@ -1,0 +1,50 @@
+{
+    "cve-2025-54236-upload-path": {
+        "rev": 1,
+        "hash": "5a33c1a41e4fcced720dbc0636f95ec618870aa6a403acf8ea7c195495913a0a"
+    },
+    "cve-2025-54236-session-config": {
+        "rev": 0,
+        "hash": "8494b9cefeca6fc050b79713e30afe1a26cbff9fa5213fd29b4d1867e658d40e"
+    },
+    "cve-2025-24434-async-group-id": {
+        "rev": 0,
+        "hash": "2ffa1d0fb9f8bdad036376a7fe2aecac14da6b7987a7386df2e80491573337af"
+    },
+    "cve-2024-34102-sourcedata": {
+        "rev": 1,
+        "hash": "137686de509e39a0fd81876f87b813fb1ed9a8f2a3f7588a014d0024f24ecf2f"
+    },
+    "cve-2022-24086-template-directive": {
+        "rev": 1,
+        "hash": "45c2401c74846b26756970ae15e48f230744871f088dfec7d0bfd6d1b64cc943"
+    },
+    "cve-2022-24086-template-directive-rest": {
+        "rev": 1,
+        "hash": "aede7b275b8965cca1057bc8cd53229a04c81b9e298bdc2a757059c5bdeaf977"
+    },
+    "cve-2022-24086-template-directive-soap": {
+        "rev": 0,
+        "hash": "3506cbd8716f2cc3c611b6f104c6410ac6922cca4398afa84aef89af30038405"
+    },
+    "cve-2026-48356-file-info": {
+        "rev": 0,
+        "hash": "390284a4da3877f94cbdefeb19b6316eda5f6991f4cee5206511d1824090089e"
+    },
+    "cve-2026-48356-file-info-ext": {
+        "rev": 0,
+        "hash": "20ac08020967b7c67c8ef02ddfafa93bd32695acb749108ac665823968d568d9"
+    },
+    "cve-2026-75650-styles-gadget": {
+        "rev": 0,
+        "hash": "9d3d724eaa6681537e906265798983c9b75029d9524f929c7ea20ea5331e12a5"
+    },
+    "cve-2026-75650-styles-key": {
+        "rev": 1,
+        "hash": "eebfb41a494289b4eb65b0982ada7459f01602a58d95fe60e2a167b381868b23"
+    },
+    "cve-2026-91013-quoted-email": {
+        "rev": 0,
+        "hash": "3d4620793aacb272c4ce78d0ddad7592f24f05da068a341963e8ea8fc970a895"
+    }
+}

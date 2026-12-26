@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="Hevard\Guard\Block\Adminhtml\Lookup" name="hevard_guard.block_lookup" template="Hevard_Guard::lookup.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

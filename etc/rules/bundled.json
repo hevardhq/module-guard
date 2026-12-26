@@ -1,0 +1,307 @@
+{
+    "rules_version": "2026.12.20",
+    "rules": [
+        {
+            "schema": 1,
+            "id": "cve-2025-54236-upload-path",
+            "title": "SessionReaper: block the customer address file upload used to plant a fake session file. Stores with file or image customer address attributes: switch this rule to log only (the trigger rule still stops the attack)",
+            "cve": "CVE-2025-54236",
+            "fixed_in": "2.4.8-p3 (APSB25-88)",
+            "areas": [
+                "frontend"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "path",
+                    "op": "prefix",
+                    "value": "customer/address_file/upload"
+                }
+            ],
+            "mode": "block",
+            "rev": 1
+        },
+        {
+            "schema": 1,
+            "id": "cve-2025-54236-session-config",
+            "title": "SessionReaper: block nested session config keys in API input (deserialization step)",
+            "cve": "CVE-2025-54236",
+            "fixed_in": "2.4.8-p3 (APSB25-88)",
+            "areas": [
+                "webapi_rest",
+                "webapi_soap",
+                "graphql"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": [
+                        "sessionConfig",
+                        "savePath"
+                    ]
+                }
+            ],
+            "mode": "block"
+        },
+        {
+            "schema": 1,
+            "id": "cve-2025-24434-async-group-id",
+            "title": "APSB25-08 authorization bypass: block a customer group id sent to the asynchronous customer-create API (lets an anonymous caller pick their own customer group)",
+            "cve": "CVE-2025-24434",
+            "fixed_in": "2.4.8-beta2, 2.4.7-p4, 2.4.6-p9, 2.4.5-p11, 2.4.4-p12 (APSB25-08); isolated patch VULN-28982",
+            "areas": [
+                "webapi_rest"
+            ],
+            "methods": [
+                "POST"
+            ],
+            "conditions": [
+                {
+                    "target": "path",
+                    "op": "regex",
+                    "value": "~^rest/async/(?:bulk/)?v1/customers$~"
+                },
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": [
+                        "groupId"
+                    ]
+                }
+            ],
+            "mode": "block"
+        },
+        {
+            "schema": 1,
+            "id": "cve-2024-34102-sourcedata",
+            "title": "CosmicSting XXE: block the sourceData and dataIsURL keys in API input",
+            "cve": "CVE-2024-34102",
+            "fixed_in": "2.4.7-p1, 2.4.6-p6, 2.4.5-p8, 2.4.4-p9 (APSB24-40)",
+            "areas": [
+                "webapi_rest",
+                "webapi_soap",
+                "graphql"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": [
+                        "sourceData",
+                        "dataIsURL"
+                    ]
+                }
+            ],
+            "mode": "block",
+            "rev": 1
+        },
+        {
+            "schema": 1,
+            "id": "cve-2022-24086-template-directive",
+            "title": "TrojanOrder and template injection: block {{var|block|template...}} directives in storefront and GraphQL input",
+            "cve": "CVE-2022-24086",
+            "fixed_in": "2.4.3-p2, 2.3.7-p3 (APSB22-12, APSB22-13)",
+            "areas": [
+                "frontend",
+                "graphql"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.values",
+                    "op": "regex",
+                    "literal": "{{",
+                    "value": "~\\{\\{\\s*+(?:var|block|template|config|layout|widget|trans|depend|if|for|media|store|css|inlinecss|customvar|protocol|view)~i"
+                }
+            ],
+            "mode": "block",
+            "rev": 1
+        },
+        {
+            "schema": 1,
+            "id": "cve-2022-24086-template-directive-rest",
+            "title": "TrojanOrder and template injection over REST: block directives sent to the customer-facing endpoints (guest carts, carts/mine, customers, B2B negotiable carts and quote requests); admin and integration content saves keep their {{media}}/{{widget}} directives",
+            "cve": "CVE-2022-24086",
+            "fixed_in": "2.4.3-p2, 2.3.7-p3 (APSB22-12, APSB22-13)",
+            "areas": [
+                "webapi_rest"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "path",
+                    "op": "regex",
+                    "value": "~^rest/(?:async/(?:bulk/)?)?v1/(?:guest-carts|carts/mine|customers|negotiable-carts|negotiablequote)(?:/|$)~"
+                },
+                {
+                    "target": "input.values",
+                    "op": "regex",
+                    "literal": "{{",
+                    "value": "~\\{\\{\\s*+(?:var|block|template|config|layout|widget|trans|depend|if|for|media|store|css|inlinecss|customvar|protocol|view)~i"
+                }
+            ],
+            "mode": "block",
+            "rev": 1
+        },
+        {
+            "schema": 1,
+            "id": "cve-2022-24086-template-directive-soap",
+            "title": "TrojanOrder over SOAP: block directives sent to the customer-facing services (carts, checkout, customer account, gift messages, B2B quotes); integration content saves keep their directives",
+            "cve": "CVE-2022-24086",
+            "fixed_in": "2.4.3-p2, 2.3.7-p3 (APSB22-12, APSB22-13)",
+            "areas": [
+                "webapi_soap"
+            ],
+            "methods": [
+                "POST"
+            ],
+            "conditions": [
+                {
+                    "target": "input.values",
+                    "op": "regex",
+                    "literal": [
+                        "quote",
+                        "checkout",
+                        "customer",
+                        "giftmessage",
+                        "negotiable"
+                    ],
+                    "value": "~(?:^|,)\\s*(?:quote|checkout|customer|giftmessage|negotiable)[a-z0-9]{0,80}v\\d+\\s*(?:,|$)~i"
+                },
+                {
+                    "target": "input.values",
+                    "op": "regex",
+                    "literal": "{{",
+                    "value": "~\\{\\{\\s*+(?:var|block|template|config|layout|widget|trans|depend|if|for|media|store|css|inlinecss|customvar|protocol|view)~i"
+                }
+            ],
+            "mode": "block"
+        },
+        {
+            "schema": 1,
+            "id": "cve-2026-48356-file-info",
+            "title": "PolyShell: block custom-option file uploads (file_info) through the API. Switch to log if the store adds file options to the cart over REST",
+            "cve": "CVE-2026-48356",
+            "fixed_in": "APSB26-73",
+            "areas": [
+                "webapi_rest",
+                "webapi_soap"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": "fileInfo"
+                }
+            ],
+            "mode": "block"
+        },
+        {
+            "schema": 1,
+            "id": "cve-2026-48356-file-info-ext",
+            "title": "PolyShell: block API custom-option uploads whose file name has a script or web-page extension (stays on when the file-info rule is switched to log only)",
+            "cve": "CVE-2026-48356",
+            "fixed_in": "2.4.9; 2026-jul isolated patch (APSB26-73)",
+            "areas": [
+                "webapi_rest",
+                "webapi_soap"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": [
+                        "fileInfo"
+                    ]
+                },
+                {
+                    "target": "input.values",
+                    "op": "regex",
+                    "literal": ".",
+                    "value": "~\\.(?:ph(?:p[0-9s]?|tml|ar|t)|s?html?|shtm|xht(?:ml)?|mht(?:ml)?|hta|htc|svgz?|js|htaccess|user\\.ini)\\b~i"
+                }
+            ],
+            "mode": "block"
+        },
+        {
+            "schema": 1,
+            "id": "cve-2026-75650-styles-gadget",
+            "title": "StyleSmuggler: block styles[...] input that carries the class-loading gadget keys (generatorClass, with_resolved)",
+            "cve": "CVE-2026-75650",
+            "fixed_in": "hotfix VULN-39341 (APSB26-146)",
+            "areas": [
+                "frontend",
+                "webapi_rest",
+                "webapi_soap",
+                "graphql"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": [
+                        "styles"
+                    ]
+                },
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": [
+                        "generatorClass",
+                        "with_resolved"
+                    ]
+                }
+            ],
+            "mode": "block"
+        },
+        {
+            "schema": 1,
+            "id": "cve-2026-75650-styles-key",
+            "title": "StyleSmuggler: log the styles key in GraphQL input (variant watch; log only because an attribute coded styles is a legal GraphQL filter)",
+            "cve": "CVE-2026-75650",
+            "fixed_in": "APSB26-146 (hotfix VULN-39341)",
+            "areas": [
+                "graphql"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.keys",
+                    "op": "equals",
+                    "value": "styles"
+                }
+            ],
+            "mode": "log",
+            "rev": 1
+        },
+        {
+            "schema": 1,
+            "id": "cve-2026-91013-quoted-email",
+            "title": "APSB26-153 stored XSS: block email addresses with a quoted local part (\"...\"@domain) in storefront and API input; patched Magento rejects them too",
+            "cve": "CVE-2026-91013",
+            "fixed_in": "2.4.7 to 2.4.9 October 2026 releases (APSB26-153)",
+            "areas": [
+                "frontend",
+                "graphql",
+                "webapi_rest",
+                "webapi_soap"
+            ],
+            "methods": [],
+            "conditions": [
+                {
+                    "target": "input.values",
+                    "op": "regex",
+                    "literal": "\"@",
+                    "value": "~^\\s*+\"(?:[^\"\\\\\\r\\n]|\\\\.){0,320}+\"@[^\\s@\"]{1,255}+\\s*+$~"
+                }
+            ],
+            "mode": "block"
+        }
+    ]
+}
